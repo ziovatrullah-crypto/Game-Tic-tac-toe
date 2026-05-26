@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe dengan Kuis Matematika - Dark Fantasy</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cinzel', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 100%);
+            color: #e0d3b8;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Animasi background partikel */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background-color: rgba(160, 32, 64, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: rgba(26, 10, 26, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(160, 32, 64, 0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(160, 32, 64, 0.5);
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+        
+        .container:hover {
+            transform: translateY(-5px);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #d4af37;
+            text-shadow: 0 2px 10px rgba(212, 175, 55, 0.7), 0 0 30px rgba(160, 32, 64, 0.5);
+            background: linear-gradient(90deg, #d4af37, #a02064);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+            letter-spacing: 1px;
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(212, 175, 55, 0.8), 0 0 30px rgba(160, 32, 64, 0.6);
+            }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #b8a78d;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .story-section {
+            background: rgba(10, 5, 15, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #a02064;
+            border-right: 4px solid #d4af37;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .story-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23a02064' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        .story-title {
+            color: #d4af37;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .story-title::before {
+            content: '⚔️';
+            margin-right: 10px;
+        }
+        
+        .story-text {
+            color: #c9b79c;
+            line-height: 1.6;
+            font-size: 1.05rem;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(160, 32, 64, 0.3);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #d4af37;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #b8a78d;
+            margin-top: 5px;
+        }
+        
+        .game-mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .mode-btn {
+            padding: 12px 25px;
+            background-color: rgba(160, 32, 64, 0.2);
+            border: 2px solid rgba(160, 32, 64, 0.5);
+            color: #e0d3b8;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            flex: 1;
+            max-width: 200px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .mode-btn:hover::before {
+            left: 100%;
+        }
+        
+        .mode-btn.active {
+            background-color: rgba(160, 32, 64, 0.5);
+            border-color: #d4af37;
+            color: #d4af37;
+            box-shadow: 0 0 15px rgba(160, 32, 64, 0.5);
+        }
+        
+        .mode-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .bot-difficulty {
+            display: none;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .bot-difficulty.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .difficulty-btn {
+            padding: 10px 20px;
+            background-color: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #e0d3b8;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .difficulty-btn.active {
+            background-color: rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+            color: #d4af37;
+            font-weight: bold;
+        }
+        
+        .difficulty-btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            gap: 20px;
+        }
+        
+        .player-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .player-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .player-info.active:hover::before {
+            left: 100%;
+        }
+        
+        .player-info.active {
+            background-color: rgba(10, 5, 15, 0.6);
+            border: 2px solid;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .player-info.player-x.active {
+            border-color: #a02064;
+            box-shadow: 0 5px 20px rgba(160, 32, 64, 0.3);
+        }
+        
+        .player-info.player-o.active {
+            border-color: #d4af37;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3);
+        }
+        
+        .player-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .player-symbol {
+            font-size: 2.5rem;
+            font-weight: bold;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        
+        .player-x .player-symbol {
+            background-color: rgba(160, 32, 64, 0.2);
+            color: #a02064;
+            border: 2px solid #a02064;
+        }
+        
+        .player-o .player-symbol {
+            background-color: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            border: 2px solid #d4af37;
+        }
+        
+        .player-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e0d3b8;
+        }
+        
+        .player-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .player-stat {
+            text-align: center;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 1px solid rgba(160, 32, 64, 0.2);
+        }
+        
+        .player-stat-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #d4af37;
+        }
+        
+        .player-stat-label {
+            font-size: 0.8rem;
+            color: #b8a78d;
+            margin-top: 3px;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .quiz-section {
+            width: 100%;
+            background-color: rgba(10, 5, 15, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            display: none;
+            border: 1px solid rgba(160, 32, 64, 0.5);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .quiz-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 48%, rgba(160, 32, 64, 0.05) 50%, transparent 52%);
+            background-size: 10px 10px;
+            border-radius: 15px;
+            pointer-events: none;
+        }
+        
+        .quiz-section.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(160, 32, 64, 0.3);
+        }
+        
+        .quiz-title {
+            color: #d4af37;
+            font-size: 1.5rem;
+        }
+        
+        .quiz-timer {
+            background-color: rgba(160, 32, 64, 0.3);
+            color: #e0d3b8;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 1px solid #a02064;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .quiz-question {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #d4af37;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            border-left: 4px solid #a02064;
+            border-right: 4px solid #d4af37;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+        }
+        
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .quiz-btn {
+            padding: 20px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #5a1a3a 0%, #3a0a25 100%);
+            color: #e0d3b8;
+            border: 1px solid #a02064;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .quiz-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .quiz-btn:hover::before {
+            left: 100%;
+        }
+        
+        .quiz-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            border-color: #d4af37;
+        }
+        
+        .quiz-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .quiz-btn.correct {
+            background: linear-gradient(135deg, #2d5a27 0%, #1a3a15 100%);
+            border-color: #4caf50;
+            animation: correctAnswer 0.5s ease;
+        }
+        
+        @keyframes correctAnswer {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .quiz-btn.wrong {
+            background: linear-gradient(135deg, #5a1a1a 0%, #3a0a0a 100%);
+            border-color: #f44336;
+            animation: wrongAnswer 0.3s ease;
+        }
+        
+        @keyframes wrongAnswer {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .quiz-result {
+            font-size: 1.5rem;
+            margin-top: 20px;
+            font-weight: bold;
+            height: 30px;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quiz-result.correct {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            border: 1px solid #4caf50;
+        }
+        
+        .quiz-result.wrong {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+        
+        .board-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 15px;
+            margin-bottom: 25px;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(160, 32, 64, 0.5);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.7), 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .game-board::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 48%, rgba(212, 175, 55, 0.05) 50%, transparent 52%);
+            background-size: 10px 10px;
+            border-radius: 15px;
+            pointer-events: none;
+        }
+        
+        .cell {
+            width: 110px;
+            height: 110px;
+            background-color: rgba(10, 5, 15, 0.8);
+            border: 2px solid rgba(160, 32, 64, 0.5);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background-color: rgba(212, 175, 55, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease;
+        }
+        
+        .cell:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.7);
+            border-color: #d4af37;
+        }
+        
+        .cell.x {
+            color: #a02064;
+            text-shadow: 0 0 10px rgba(160, 32, 64, 0.7);
+        }
+        
+        .cell.o {
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.7);
+        }
+        
+        .cell.winner {
+            background-color: rgba(76, 175, 80, 0.2);
+            border-color: #4caf50;
+            animation: winnerPulse 1.5s infinite;
+        }
+        
+        @keyframes winnerPulse {
+            0% { box-shadow: 0 0 5px #4caf50; }
+            50% { box-shadow: 0 0 20px #4caf50; }
+            100% { box-shadow: 0 0 5px #4caf50; }
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #5a1a3a 0%, #3a0a25 100%);
+            color: #e0d3b8;
+            border: 1px solid #a02064;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 150px;
+        }
+        
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        button:hover::after {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            border-color: #d4af37;
+        }
+        
+        button:active {
+            transform: translateY(-2px);
+        }
+        
+        #newGameBtn {
+            background: linear-gradient(135deg, #3a1a5a 0%, #2a0a4a 100%);
+        }
+        
+        #resetScoreBtn {
+            background: linear-gradient(135deg, #5a1a1a 0%, #3a0a0a 100%);
+        }
+        
+        .message {
+            font-size: 1.5rem;
+            margin-top: 20px;
+            text-align: center;
+            min-height: 60px;
+            padding: 15px;
+            border-radius: 10px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .message.win {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            border: 1px solid #4caf50;
+            animation: winMessage 2s ease;
+        }
+        
+        @keyframes winMessage {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .message.draw {
+            background-color: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            border: 1px solid #d4af37;
+        }
+        
+        .message.info {
+            background-color: rgba(160, 32, 64, 0.2);
+            color: #e0d3b8;
+            border: 1px solid #a02064;
+        }
+        
+        .instructions {
+            background-color: rgba(10, 5, 15, 0.7);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            font-size: 1rem;
+            line-height: 1.6;
+            border: 1px solid rgba(160, 32, 64, 0.3);
+        }
+        
+        .instructions h3 {
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .instructions h3::before {
+            content: '📜';
+            margin-right: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 10px;
+            color: #c9b79c;
+        }
+        
+        .instructions li::marker {
+            color: #a02064;
+        }
+        
+        @media (max-width: 768px) {
+            .game-info {
+                flex-direction: column;
+            }
+            
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .cell {
+                width: 90px;
+                height: 90px;
+                font-size: 3.2rem;
+            }
+            
+            .quiz-question {
+                font-size: 1.6rem;
+                min-height: 60px;
+            }
+            
+            .quiz-btn {
+                padding: 15px;
+                font-size: 1.2rem;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .game-mode-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .mode-btn {
+                max-width: 300px;
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .cell {
+                width: 70px;
+                height: 70px;
+                font-size: 2.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .player-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .player-symbol {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Partikel background -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1>⚔️ TIC TAC TOE MATEMATIKA ⚔️</h1>
+            <p class="subtitle">Jawab kuis matematika dengan benar untuk menempatkan simbolmu di papan!</p>
+            
+            <div class="story-section">
+                <div class="story-title">Kisah Pertempuran Matematika</div>
+                <div class="story-text">
+                    Di dunia gelap Arithmetia, dua kekuatan bertarung untuk menguasai Grid of Fate. Pemain X, sang Necromancer of Numbers, melawan Pemain O, Archmage of Equations. Hanya dengan menjawab teka-teki matematika kuno, mereka dapat menempatkan simbol mereka di papan suci. Siapa yang akan menguasai grid dan menjadi penguasa Arithmetia? Pilih modemu dan mulailah pertempuran!
+                </div>
+            </div>
+            
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalGames">0</div>
+                    <div class="stat-label">Total Pertempuran</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="winRate">0%</div>
+                    <div class="stat-label">Kemenangan X</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalQuizzes">0</div>
+                    <div class="stat-label">Teka-Teki Dijawab</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="quizAccuracy">0%</div>
+                    <div class="stat-label">Akurasi Kuis</div>
+                </div>
+            </div>
+            
+            <div class="game-mode-selector">
+                <div class="mode-btn active" data-mode="multiplayer">⚔️ Multiplayer</div>
+                <div class="mode-btn" data-mode="bot">🤖 vs Bot</div>
+            </div>
+            
+            <div class="bot-difficulty" id="botDifficulty">
+                <div class="difficulty-btn active" data-level="easy">Mudah</div>
+                <div class="difficulty-btn" data-level="medium">Sedang</div>
+                <div class="difficulty-btn" data-level="hard">Sulit</div>
+            </div>
+        </header>
+        
+        <div class="game-info">
+            <div class="player-info player-x active" id="playerX">
+                <div class="player-header">
+                    <div class="player-symbol">X</div>
+                    <div class="player-name">Necromancer of Numbers</div>
+                </div>
+                <div class="player-stats">
+                    <div class="player-stat">
+                        <div class="player-stat-value" id="scoreX">0</div>
+                        <div class="player-stat-label">Kemenangan</div>
+                    </div>
+                    <div class="player-stat">
+                        <div class="player-stat-value" id="accuracyX">0%</div>
+                        <div class="player-stat-label">Akurasi</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="player-info player-o" id="playerO">
+                <div class="player-header">
+                    <div class="player-symbol">O</div>
+                    <div class="player-name">Archmage of Equations</div>
+                </div>
+                <div class="player-stats">
+                    <div class="player-stat">
+                        <div class="player-stat-value" id="scoreO">0</div>
+                        <div class="player-stat-label">Kemenangan</div>
+                    </div>
+                    <div class="player-stat">
+                        <div class="player-stat-value" id="accuracyO">0%</div>
+                        <div class="player-stat-label">Akurasi</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="quiz-section" id="quizSection">
+                <div class="quiz-header">
+                    <h2 class="quiz-title">TEKA-TEKI MATEMATIKA</h2>
+                    <div class="quiz-timer" id="quizTimer">15</div>
+                </div>
+                <div class="quiz-question" id="quizQuestion">5 + 3 = ?</div>
+                <div class="quiz-options" id="quizOptions">
+                    <!-- Opsi kuis akan diisi oleh JavaScript -->
+                </div>
+                <div class="quiz-result" id="quizResult"></div>
+            </div>
+            
+            <div class="board-container">
+                <div class="game-board" id="gameBoard">
+                    <!-- Sel-sel papan akan diisi oleh JavaScript -->
+                </div>
+                
+                <div class="message info" id="gameMessage">Giliran Necromancer of Numbers (X), pilih kotak untuk memulai teka-teki!</div>
+                
+                <div class="controls">
+                    <button id="newGameBtn">
+                        <span>⚔️ Pertempuran Baru</span>
+                    </button>
+                    <button id="resetScoreBtn">
+                        <span>🗑️ Reset Skor</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Aturan Pertempuran:</h3>
+            <ul>
+                <li><strong>Pilih mode pertempuran:</strong> Multiplayer (2 pemain) atau vs Bot dengan tingkat kesulitan berbeda.</li>
+                <li>Klik pada kotak kosong di Grid of Fate untuk memulai teka-teki matematika.</li>
+                <li><strong>Jawab teka-teki dengan benar</strong> dalam waktu 15 detik untuk menempatkan simbolmu.</li>
+                <li>Jika jawaban benar, simbol akan ditempatkan. Jika salah, giliran diberikan ke lawan.</li>
+                <li><strong>Raih 3 simbol berurutan</strong> (horizontal, vertikal, atau diagonal) untuk memenangkan pertempuran.</li>
+                <li>Statistik pertempuran dan akurasi teka-teki akan dicatat untuk setiap penyihir.</li>
+                <li><strong>Bot Mudah:</strong> Acak. <strong>Bot Sedang:</strong> Strategi dasar. <strong>Bot Sulit:</strong> Strategi optimal.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Variabel game yang lebih lengkap
+        let currentPlayer = 'X';
+        let gameBoard = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+        let quizActive = false;
+        let correctAnswer = null;
+        let pendingCellIndex = null;
+        let quizTimer = null;
+        let timeLeft = 15;
+        let gameMode = 'multiplayer'; // 'multiplayer' atau 'bot'
+        let botDifficulty = 'easy'; // 'easy', 'medium', 'hard'
+        let botThinking = false;
+        
+        // Statistik permainan
+        let gameStats = {
+            totalGames: 0,
+            totalQuizzes: 0,
+            correctQuizzes: 0,
+            scores: { X: 0, O: 0 },
+            totalAnswers: { X: 0, O: 0 },
+            correctAnswers: { X: 0, O: 0 }
+        };
+        
+        // Pertanyaan kuis berdasarkan tingkat kesulitan
+        const mathQuestions = {
+            easy: [
+                { question: "5 + 3 = ?", options: ["7", "8", "9", "6"], answer: "8" },
+                { question: "9 - 4 = ?", options: ["4", "5", "6", "7"], answer: "5" },
+                { question: "6 × 2 = ?", options: ["10", "12", "14", "16"], answer: "12" },
+                { question: "12 ÷ 3 = ?", options: ["3", "4", "5", "6"], answer: "4" },
+                { question: "7 + 8 = ?", options: ["14", "15", "16", "17"], answer: "15" },
+                { question: "15 - 7 = ?", options: ["6", "7", "8", "9"], answer: "8" },
+                { question: "4 × 3 = ?", options: ["10", "12", "14", "16"], answer: "12" },
+                { question: "18 ÷ 6 = ?", options: ["2", "3", "4", "5"], answer: "3" },
+                { question: "11 + 9 = ?", options: ["18", "19", "20", "21"], answer: "20" },
+                { question: "20 - 9 = ?", options: ["10", "11", "12", "13"], answer: "11" }
+            ],
+            medium: [
+                { question: "14 × 3 = ?", options: ["40", "42", "44", "46"], answer: "42" },
+                { question: "56 ÷ 8 = ?", options: ["6", "7", "8", "9"], answer: "7" },
+                { question: "25 + 38 = ?", options: ["61", "62", "63", "64"], answer: "63" },
+                { question: "72 - 29 = ?", options: ["42", "43", "44", "45"], answer: "43" },
+                { question: "7 × 8 = ?", options: ["54", "56", "58", "60"], answer: "56" },
+                { question: "81 ÷ 9 = ?", options: ["8", "9", "10", "11"], answer: "9" },
+                { question: "45 + 27 = ?", options: ["70", "71", "72", "73"], answer: "72" },
+                { question: "63 - 28 = ?", options: ["34", "35", "36", "37"], answer: "35" },
+                { question: "9 × 7 = ?", options: ["61", "62", "63", "64"], answer: "63" },
+                { question: "96 ÷ 12 = ?", options: ["7", "8", "9", "10"], answer: "8" }
+            ],
+            hard: [
+                { question: "15 × 13 = ?", options: ["190", "195", "200", "205"], answer: "195" },
+                { question: "144 ÷ 12 = ?", options: ["10", "11", "12", "13"], answer: "12" },
+                { question: "87 + 65 = ?", options: ["150", "152", "154", "156"], answer: "152" },
+                { question: "125 - 78 = ?", options: ["46", "47", "48", "49"], answer: "47" },
+                { question: "14 × 15 = ?", options: ["200", "205", "210", "215"], answer: "210" },
+                { question: "169 ÷ 13 = ?", options: ["11", "12", "13", "14"], answer: "13" },
+                { question: "134 + 89 = ?", options: ["221", "222", "223", "224"], answer: "223" },
+                { question: "200 - 123 = ?", options: ["76", "77", "78", "79"], answer: "77" },
+                { question: "17 × 12 = ?", options: ["200", "202", "204", "206"], answer: "204" },
+                { question: "225 ÷ 15 = ?", options: ["13", "14", "15", "16"], answer: "15" }
+            ]
+        };
+        
+        // Kombinasi kemenangan
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Baris
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Kolom
+            [0, 4, 8], [2, 4, 6]             // Diagonal
+        ];
+        
+        // Elemen DOM
+        const gameBoardElement = document.getElementById('gameBoard');
+        const gameMessageElement = document.getElementById('gameMessage');
+        const playerXElement = document.getElementById('playerX');
+        const playerOElement = document.getElementById('playerO');
+        const scoreXElement = document.getElementById('scoreX');
+        const scoreOElement = document.getElementById('scoreO');
+        const accuracyXElement = document.getElementById('accuracyX');
+        const accuracyOElement = document.getElementById('accuracyO');
+        const quizSection = document.getElementById('quizSection');
+        const quizQuestion = document.getElementById('quizQuestion');
+        const quizOptions = document.getElementById('quizOptions');
+        const quizResult = document.getElementById('quizResult');
+        const quizTimerElement = document.getElementById('quizTimer');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const resetScoreBtn = document.getElementById('resetScoreBtn');
+        const totalGamesElement = document.getElementById('totalGames');
+        const winRateElement = document.getElementById('winRate');
+        const totalQuizzesElement = document.getElementById('totalQuizzes');
+        const quizAccuracyElement = document.getElementById('quizAccuracy');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const botDifficultyElement = document.getElementById('botDifficulty');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+        const particlesContainer = document.getElementById('particles');
+        
+        // Inisialisasi game
+        function initGame() {
+            createBoard();
+            updatePlayerDisplay();
+            updateStatsDisplay();
+            createParticles();
+            
+            // Event listeners
+            newGameBtn.addEventListener('click', startNewGame);
+            resetScoreBtn.addEventListener('click', resetScores);
+            gameBoardElement.addEventListener('click', handleCellClick);
+            
+            // Event listeners untuk tombol mode
+            modeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modeBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    gameMode = btn.dataset.mode;
+                    
+                    // Tampilkan/sembunyikan pilihan kesulitan bot
+                    if (gameMode === 'bot') {
+                        botDifficultyElement.classList.add('active');
+                        gameMessageElement.textContent = `Mode: vs Bot (${botDifficulty}) - Giliran ${getPlayerName(currentPlayer)}`;
+                    } else {
+                        botDifficultyElement.classList.remove('active');
+                        gameMessageElement.textContent = `Mode: Multiplayer - Giliran ${getPlayerName(currentPlayer)}`;
+                    }
+                    
+                    gameMessageElement.className = 'message info';
+                    
+                    // Jika game sedang berjalan, mulai game baru
+                    if (gameStats.totalGames > 0) {
+                        setTimeout(startNewGame, 1000);
+                    }
+                });
+            });
+            
+            // Event listeners untuk tombol tingkat kesulitan bot
+            difficultyBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    difficultyBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    botDifficulty = btn.dataset.level;
+                    
+                    if (gameMode === 'bot') {
+                        gameMessageElement.textContent = `Mode: vs Bot (${botDifficulty}) - Giliran ${getPlayerName(currentPlayer)}`;
+                        gameMessageElement.className = 'message info';
+                        
+                        // Jika game sedang berjalan, mulai game baru
+                        if (gameStats.totalGames > 0) {
+                            setTimeout(startNewGame, 1000);
+                        }
+                    }
+                });
+            });
+            
+            // Mulai game pertama
+            startNewGame();
+        }
+        
+        // Mendapatkan nama pemain berdasarkan simbol
+        function getPlayerName(symbol) {
+            if (gameMode === 'bot' && symbol === 'O') {
+                return 'Bot';
+            }
+            return symbol === 'X' ? 'Necromancer of Numbers (X)' : 'Archmage of Equations (O)';
+        }
+        
+        // Membuat partikel background
+        function createParticles() {
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Posisi acak
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // Ukuran acak
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Animasi delay acak
+                particle.style.animationDelay = `${Math.random() * 15}s`;
+                
+                // Kecepatan animasi acak
+                const duration = Math.random() * 10 + 10;
+                particle.style.animationDuration = `${duration}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Membuat papan permainan
+        function createBoard() {
+            gameBoardElement.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.setAttribute('data-index', i);
+                
+                // Tambahkan efek visual untuk sel
+                if (i % 2 === 0) {
+                    cell.style.animationDelay = `${i * 0.1}s`;
+                }
+                
+                gameBoardElement.appendChild(cell);
+            }
+        }
+        
+        // Menangani klik pada sel papan
+        function handleCellClick(e) {
+            if (!e.target.classList.contains('cell')) return;
+            
+            const index = parseInt(e.target.getAttribute('data-index'));
+            
+            // Validasi
+            if (!gameActive || gameBoard[index] !== '' || quizActive || botThinking) return;
+            
+            // Jika mode bot dan giliran bot, abaikan klik pemain
+            if (gameMode === 'bot' && currentPlayer === 'O') return;
+            
+            // Simpan indeks sel yang diklik
+            pendingCellIndex = index;
+            
+            // Mulai kuis
+            startQuiz();
+        }
+        
+        // Memperbarui tampilan pemain aktif
+        function updatePlayerDisplay() {
+            if (currentPlayer === 'X') {
+                playerXElement.classList.add('active');
+                playerOElement.classList.remove('active');
+            } else {
+                playerOElement.classList.add('active');
+                playerXElement.classList.remove('active');
+            }
+        }
+        
+        // Memperbarui tampilan statistik
+        function updateStatsDisplay() {
+            // Skor pemain
+            scoreXElement.textContent = gameStats.scores.X;
+            scoreOElement.textContent = gameStats.scores.O;
+            
+            // Akurasi pemain
+            const accuracyX = gameStats.totalAnswers.X > 0 ? 
+                Math.round((gameStats.correctAnswers.X / gameStats.totalAnswers.X) * 100) : 0;
+            const accuracyO = gameStats.totalAnswers.O > 0 ? 
+                Math.round((gameStats.correctAnswers.O / gameStats.totalAnswers.O) * 100) : 0;
+            
+            accuracyXElement.textContent = `${accuracyX}%`;
+            accuracyOElement.textContent = `${accuracyO}%`;
+            
+            // Statistik global
+            totalGamesElement.textContent = gameStats.totalGames;
+            totalQuizzesElement.textContent = gameStats.totalQuizzes;
+            
+            // Rasio kemenangan X
+            const winRate = gameStats.totalGames > 0 ? 
+                Math.round((gameStats.scores.X / gameStats.totalGames) * 100) : 0;
+            winRateElement.textContent = `${winRate}%`;
+            
+            // Akurasi kuis global
+            const accuracy = gameStats.totalQuizzes > 0 ? 
+                Math.round((gameStats.correctQuizzes / gameStats.totalQuizzes) * 100) : 0;
+            quizAccuracyElement.textContent = `${accuracy}%`;
+        }
+        
+        // Memulai kuis
+        function startQuiz() {
+            if (!gameActive || quizActive) return;
+            
+            quizActive = true;
+            timeLeft = 15;
+            quizTimerElement.textContent = timeLeft;
+            
+            // Pilih pertanyaan acak berdasarkan tingkat kesulitan
+            const questions = mathQuestions[botDifficulty]; // Gunakan tingkat kesulitan yang sama untuk kuis
+            const randomIndex = Math.floor(Math.random() * questions.length);
+            const question = questions[randomIndex];
+            
+            // Tampilkan pertanyaan
+            quizQuestion.textContent = question.question;
+            correctAnswer = question.answer;
+            
+            // Reset tampilan kuis
+            quizResult.textContent = '';
+            quizResult.className = 'quiz-result';
+            
+            // Buat opsi jawaban
+            quizOptions.innerHTML = '';
+            
+            // Acak urutan opsi
+            const shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+            
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('quiz-btn');
+                button.textContent = option;
+                button.addEventListener('click', () => checkAnswer(option, button));
+                quizOptions.appendChild(button);
+            });
+            
+            // Tampilkan bagian kuis
+            quizSection.classList.add('active');
+            gameMessageElement.textContent = `${getPlayerName(currentPlayer)}, jawab teka-teki dalam ${timeLeft} detik!`;
+            gameMessageElement.className = 'message info';
+            
+            // Mulai timer
+            startTimer();
+            
+            // Update statistik
+            gameStats.totalAnswers[currentPlayer]++;
+            updateStatsDisplay();
+        }
+        
+        // Timer kuis
+        function startTimer() {
+            clearInterval(quizTimer);
+            
+            quizTimer = setInterval(() => {
+                timeLeft--;
+                quizTimerElement.textContent = timeLeft;
+                
+                // Update warna timer berdasarkan waktu
+                if (timeLeft <= 5) {
+                    quizTimerElement.style.backgroundColor = 'rgba(244, 67, 54, 0.4)';
+                    quizTimerElement.style.color = '#f44336';
+                } else if (timeLeft <= 10) {
+                    quizTimerElement.style.backgroundColor = 'rgba(212, 175, 55, 0.4)';
+                    quizTimerElement.style.color = '#d4af37';
+                }
+                
+                // Waktu habis
+                if (timeLeft <= 0) {
+                    clearInterval(quizTimer);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+        
+        // Waktu habis
+        function handleTimeOut() {
+            quizResult.textContent = "Waktu habis! Giliran diberikan kepada lawan.";
+            quizResult.className = 'quiz-result wrong';
+            
+            // Nonaktifkan tombol
+            const buttons = document.querySelectorAll('.quiz-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+            
+            // Lanjutkan game setelah jeda
+            setTimeout(() => {
+                quizSection.classList.remove('active');
+                quizActive = false;
+                pendingCellIndex = null;
+                
+                // Ganti pemain
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                updatePlayerDisplay();
+                
+                // Reset timer
+                quizTimerElement.style.backgroundColor = 'rgba(160, 32, 64, 0.3)';
+                quizTimerElement.style.color = '#e0d3b8';
+                
+                gameMessageElement.textContent = `Waktu habis! Giliran ${getPlayerName(currentPlayer)}.`;
+                gameMessageElement.className = 'message info';
+                
+                // Jika mode bot dan sekarang giliran bot, biarkan bot bermain
+                if (gameMode === 'bot' && currentPlayer === 'O' && gameActive) {
+                    setTimeout(botMove, 1000);
+                }
+            }, 2000);
+        }
+        
+        // Memeriksa jawaban kuis
+        function checkAnswer(selectedAnswer, button) {
+            clearInterval(quizTimer);
+            
+            // Nonaktifkan semua tombol
+            const buttons = document.querySelectorAll('.quiz-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct');
+                } else if (btn === button && selectedAnswer !== correctAnswer) {
+                    btn.classList.add('wrong');
+                }
+            });
+            
+            // Update statistik
+            gameStats.totalQuizzes++;
+            
+            // Tampilkan hasil
+            if (selectedAnswer === correctAnswer) {
+                quizResult.textContent = "Benar! Sekarang tempatkan simbol Anda.";
+                quizResult.className = 'quiz-result correct';
+                
+                // Update statistik
+                gameStats.correctQuizzes++;
+                gameStats.correctAnswers[currentPlayer]++;
+                
+                // Sembunyikan kuis setelah jeda
+                setTimeout(() => {
+                    quizSection.classList.remove('active');
+                    quizActive = false;
+                    
+                    // Tempatkan simbol di papan
+                    placeSymbol(pendingCellIndex);
+                    pendingCellIndex = null;
+                    
+                    // Reset timer
+                    quizTimerElement.style.backgroundColor = 'rgba(160, 32, 64, 0.3)';
+                    quizTimerElement.style.color = '#e0d3b8';
+                }, 1500);
+            } else {
+                quizResult.textContent = "Salah! Giliran diberikan kepada lawan.";
+                quizResult.className = 'quiz-result wrong';
+                
+                // Sembunyikan kuis setelah jeda
+                setTimeout(() => {
+                    quizSection.classList.remove('active');
+                    quizActive = false;
+                    pendingCellIndex = null;
+                    
+                    // Ganti pemain
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                    updatePlayerDisplay();
+                    
+                    // Reset timer
+                    quizTimerElement.style.backgroundColor = 'rgba(160, 32, 64, 0.3)';
+                    quizTimerElement.style.color = '#e0d3b8';
+                    
+                    gameMessageElement.textContent = `Giliran ${getPlayerName(currentPlayer)}, pilih kotak!`;
+                    gameMessageElement.className = 'message info';
+                    
+                    // Jika mode bot dan sekarang giliran bot, biarkan bot bermain
+                    if (gameMode === 'bot' && currentPlayer === 'O' && gameActive) {
+                        setTimeout(botMove, 1000);
+                    }
+                }, 1500);
+            }
+            
+            updateStatsDisplay();
+        }
+        
+        // Menempatkan simbol di papan
+        function placeSymbol(index) {
+            // Tempatkan simbol di array gameBoard
+            gameBoard[index] = currentPlayer;
+            
+            // Perbarui tampilan papan dengan animasi
+            const cell = document.querySelector(`.cell[data-index="${index}"]`);
+            cell.textContent = currentPlayer;
+            cell.classList.add(currentPlayer.toLowerCase());
+            
+            // Efek visual untuk penempatan simbol
+            cell.style.animation = 'none';
+            setTimeout(() => {
+                cell.style.animation = 'correctAnswer 0.5s ease';
+            }, 10);
+            
+            // Periksa apakah ada pemenang
+            checkWinner();
+        }
+        
+        // Memeriksa apakah ada pemenang
+        function checkWinner() {
+            let roundWon = false;
+            let winningCombination = [];
+            
+            // Periksa semua kondisi kemenangan
+            for (let i = 0; i < winConditions.length; i++) {
+                const [a, b, c] = winConditions[i];
+                if (gameBoard[a] && gameBoard[a] === gameBoard[b] && gameBoard[a] === gameBoard[c]) {
+                    roundWon = true;
+                    winningCombination = [a, b, c];
+                    break;
+                }
+            }
+            
+            // Jika ada pemenang
+            if (roundWon) {
+                gameActive = false;
+                gameStats.totalGames++;
+                
+                // Tandai sel pemenang dengan animasi
+                winningCombination.forEach(index => {
+                    const cell = document.querySelector(`.cell[data-index="${index}"]`);
+                    cell.classList.add('winner');
+                });
+                
+                // Update skor
+                gameStats.scores[currentPlayer]++;
+                updateStatsDisplay();
+                
+                // Tampilkan pesan kemenangan dengan animasi
+                gameMessageElement.textContent = `⚔️ ${getPlayerName(currentPlayer)} memenangkan pertempuran! ⚔️`;
+                gameMessageElement.className = 'message win';
+                
+                // Efek visual
+                setTimeout(() => {
+                    gameBoardElement.style.transform = 'scale(1.02)';
+                    setTimeout(() => {
+                        gameBoardElement.style.transform = 'scale(1)';
+                    }, 300);
+                }, 500);
+                
+                return;
+            }
+            
+            // Periksa apakah seri
+            const roundDraw = !gameBoard.includes('');
+            if (roundDraw) {
+                gameActive = false;
+                gameStats.totalGames++;
+                gameMessageElement.textContent = "Pertempuran berakhir seri! ⚔️";
+                gameMessageElement.className = 'message draw';
+                updateStatsDisplay();
+                return;
+            }
+            
+            // Ganti pemain untuk ronde berikutnya
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updatePlayerDisplay();
+            
+            // Tampilkan pesan untuk pemain berikutnya
+            gameMessageElement.textContent = `Giliran ${getPlayerName(currentPlayer)}, pilih kotak!`;
+            gameMessageElement.className = 'message info';
+            
+            // Jika mode bot dan sekarang giliran bot, biarkan bot bermain
+            if (gameMode === 'bot' && currentPlayer === 'O' && gameActive) {
+                setTimeout(botMove, 1000);
+            }
+        }
+        
+        // Logika bot untuk bergerak
+        function botMove() {
+            if (!gameActive || botThinking || currentPlayer !== 'O') return;
+            
+            botThinking = true;
+            gameMessageElement.textContent = `Bot sedang berpikir (${botDifficulty})...`;
+            gameMessageElement.className = 'message info';
+            
+            // Simulasikan waktu berpikir berdasarkan kesulitan
+            const thinkTime = botDifficulty === 'easy' ? 800 : 
+                             botDifficulty === 'medium' ? 1200 : 1800;
+            
+            setTimeout(() => {
+                let availableMoves = [];
+                
+                // Cari semua langkah yang tersedia
+                for (let i = 0; i < 9; i++) {
+                    if (gameBoard[i] === '') {
+                        availableMoves.push(i);
+                    }
+                }
+                
+                // Jika tidak ada langkah yang tersedia, keluar
+                if (availableMoves.length === 0) {
+                    botThinking = false;
+                    return;
+                }
+                
+                let selectedMove;
+                
+                // Logika berdasarkan tingkat kesulitan
+                switch(botDifficulty) {
+                    case 'easy':
+                        // Bot mudah: pilih secara acak
+                        selectedMove = availableMoves[Math.floor(Math.random() * availableMoves.length)];
+                        break;
+                        
+                    case 'medium':
+                        // Bot sedang: coba menang, coba blok, lalu acak
+                        selectedMove = findWinningMove('O') || findWinningMove('X') || 
+                                      availableMoves[Math.floor(Math.random() * availableMoves.length)];
+                        break;
+                        
+                    case 'hard':
+                        // Bot sulit: algoritma minimax sederhana
+                        selectedMove = findBestMove();
+                        break;
+                }
+                
+                // Simpan sel yang akan diisi
+                pendingCellIndex = selectedMove;
+                
+                // Bot harus menjawab kuis juga
+                startBotQuiz(selectedMove);
+                
+            }, thinkTime);
+        }
+        
+        // Mencari langkah kemenangan untuk pemain tertentu
+        function findWinningMove(player) {
+            for (let condition of winConditions) {
+                const [a, b, c] = condition;
+                const cells = [gameBoard[a], gameBoard[b], gameBoard[c]];
+                
+                // Hitung jumlah simbol pemain dan sel kosong
+                const playerCount = cells.filter(cell => cell === player).length;
+                const emptyCount = cells.filter(cell => cell === '').length;
+                
+                // Jika ada 2 simbol pemain dan 1 sel kosong, itu adalah langkah kemenangan
+                if (playerCount === 2 && emptyCount === 1) {
+                    // Temukan indeks sel kosong
+                    if (gameBoard[a] === '') return a;
+                    if (gameBoard[b] === '') return b;
+                    if (gameBoard[c] === '') return c;
+                }
+            }
+            return null;
+        }
+        
+        // Mencari langkah terbaik untuk bot (algoritma minimax sederhana)
+        function findBestMove() {
+            // Pertama, coba menang
+            const winMove = findWinningMove('O');
+            if (winMove !== null) return winMove;
+            
+            // Kedua, coba blok lawan menang
+            const blockMove = findWinningMove('X');
+            if (blockMove !== null) return blockMove;
+            
+            // Ketiga, coba ambil tengah jika tersedia
+            if (gameBoard[4] === '') return 4;
+            
+            // Keempat, coba ambil sudut
+            const corners = [0, 2, 6, 8];
+            const availableCorners = corners.filter(corner => gameBoard[corner] === '');
+            if (availableCorners.length > 0) {
+                return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+            }
+            
+            // Terakhir, pilih secara acak dari sisa langkah
+            const availableMoves = [];
+            for (let i = 0; i < 9; i++) {
+                if (gameBoard[i] === '') availableMoves.push(i);
+            }
+            return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+        }
+        
+        // Bot menjawab kuis
+        function startBotQuiz(cellIndex) {
+            quizActive = true;
+            timeLeft = 15;
+            quizTimerElement.textContent = timeLeft;
+            
+            // Pilih pertanyaan acak
+            const questions = mathQuestions[botDifficulty];
+            const randomIndex = Math.floor(Math.random() * questions.length);
+            const question = questions[randomIndex];
+            
+            // Tampilkan pertanyaan (untuk pemain melihat)
+            quizQuestion.textContent = question.question;
+            correctAnswer = question.answer;
+            
+            // Reset tampilan kuis
+            quizResult.textContent = '';
+            quizResult.className = 'quiz-result';
+            
+            // Tampilkan bagian kuis
+            quizSection.classList.add('active');
+            gameMessageElement.textContent = `Bot menjawab teka-teki...`;
+            gameMessageElement.className = 'message info';
+            
+            // Update statistik
+            gameStats.totalAnswers[currentPlayer]++;
+            updateStatsDisplay();
+            
+            // Bot berpikir untuk menjawab kuis
+            const botAnswerTime = botDifficulty === 'easy' ? 1500 : 
+                                 botDifficulty === 'medium' ? 1000 : 500;
+            
+            setTimeout(() => {
+                // Bot memiliki peluang menjawab benar berdasarkan tingkat kesulitan
+                let botIsCorrect;
+                switch(botDifficulty) {
+                    case 'easy':
+                        botIsCorrect = Math.random() < 0.5; // 50% benar
+                        break;
+                    case 'medium':
+                        botIsCorrect = Math.random() < 0.7; // 70% benar
+                        break;
+                    case 'hard':
+                        botIsCorrect = Math.random() < 0.9; // 90% benar
+                        break;
+                }
+                
+                // Simulasikan bot memilih jawaban
+                if (botIsCorrect) {
+                    // Bot menjawab benar
+                    quizResult.textContent = "Bot menjawab dengan benar!";
+                    quizResult.className = 'quiz-result correct';
+                    
+                    // Update statistik
+                    gameStats.correctQuizzes++;
+                    gameStats.correctAnswers[currentPlayer]++;
+                    
+                    // Sembunyikan kuis setelah jeda
+                    setTimeout(() => {
+                        quizSection.classList.remove('active');
+                        quizActive = false;
+                        
+                        // Tempatkan simbol di papan
+                        placeSymbol(cellIndex);
+                        pendingCellIndex = null;
+                        botThinking = false;
+                    }, 1500);
+                } else {
+                    // Bot menjawab salah
+                    const wrongOptions = question.options.filter(opt => opt !== question.answer);
+                    const wrongAnswer = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+                    
+                    quizResult.textContent = "Bot menjawab salah!";
+                    quizResult.className = 'quiz-result wrong';
+                    
+                    // Sembunyikan kuis setelah jeda
+                    setTimeout(() => {
+                        quizSection.classList.remove('active');
+                        quizActive = false;
+                        pendingCellIndex = null;
+                        botThinking = false;
+                        
+                        // Ganti pemain
+                        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                        updatePlayerDisplay();
+                        
+                        gameMessageElement.textContent = `Giliran ${getPlayerName(currentPlayer)}, pilih kotak!`;
+                        gameMessageElement.className = 'message info';
+                    }, 1500);
+                }
+                
+                updateStatsDisplay();
+                
+            }, botAnswerTime);
+        }
+        
+        // Memulai game baru
+        function startNewGame() {
+            // Reset papan
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            currentPlayer = 'X';
+            pendingCellIndex = null;
+            botThinking = false;
+            
+            // Reset tampilan papan
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x', 'o', 'winner');
+                cell.style.animation = '';
+            });
+            
+            // Reset tampilan
+            updatePlayerDisplay();
+            
+            if (gameMode === 'bot') {
+                gameMessageElement.textContent = `Mode: vs Bot (${botDifficulty}) - Giliran ${getPlayerName(currentPlayer)}`;
+            } else {
+                gameMessageElement.textContent = `Mode: Multiplayer - Giliran ${getPlayerName(currentPlayer)}`;
+            }
+            
+            gameMessageElement.className = 'message info';
+            
+            // Sembunyikan kuis jika aktif
+            quizSection.classList.remove('active');
+            quizActive = false;
+            
+            // Hentikan timer
+            clearInterval(quizTimer);
+            quizTimerElement.textContent = '15';
+            quizTimerElement.style.backgroundColor = 'rgba(160, 32, 64, 0.3)';
+            quizTimerElement.style.color = '#e0d3b8';
+        }
+        
+        // Reset skor
+        function resetScores() {
+            if (confirm("Apakah Anda yakin ingin mereset semua skor dan statistik?")) {
+                gameStats = {
+                    totalGames: 0,
+                    totalQuizzes: 0,
+                    correctQuizzes: 0,
+                    scores: { X: 0, O: 0 },
+                    totalAnswers: { X: 0, O: 0 },
+                    correctAnswers: { X: 0, O: 0 }
+                };
+                
+                updateStatsDisplay();
+                gameMessageElement.textContent = "Semua skor dan statistik telah direset!";
+                gameMessageElement.className = 'message info';
+                
+                // Mulai game baru setelah reset skor
+                setTimeout(startNewGame, 1000);
+            }
+        }
+        
+        // Inisialisasi game saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', initGame);
+        
+        // Tambahkan efek hover untuk tombol
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
